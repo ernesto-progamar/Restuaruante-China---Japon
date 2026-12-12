@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuro & Jade | Alta Cocina Japonesa & China</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond (Serif elegante) & Plus Jakarta Sans (Sans-serif moderna) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="stilegoogle.css">
+
+    <script src="script.js" defer></script>
+
+    <link rel="stylesheet" href="stile.css">
+
+
+</head>
+<body class="bg-obsidian text-gray-100 antialiased selection:bg-gold selection:text-obsidian">
+
+    <!-- ==================== NAVEGACIÓN FIJA (STICKY NAVBAR) ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-obsidian/90 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#inicio" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-full border border-gold/60 flex items-center justify-center bg-charcoal group-hover:border-gold transition-colors">
+                        <span class="font-serif text-xl font-bold text-gold">黒</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-2xl font-bold tracking-wider text-white">KURO <span class="text-gold">&</span> JADE</span>
+                        <span class="text-[10px] uppercase tracking-[0.25em] text-gray-400">Alta Cocina Asiática</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces Desktop -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#inicio" class="text-sm font-medium text-gray-300 hover:text-gold transition-colors">Inicio</a>
+                    <a href="#menu" class="text-sm font-medium text-gray-300 hover:text-gold transition-colors">Menú</a>
+                    <a href="#experiencia" class="text-sm font-medium text-gray-300 hover:text-gold transition-colors">Experiencia</a>
+                    <a href="#reservaciones" class="text-sm font-medium text-gray-300 hover:text-gold transition-colors">Reservaciones</a>
+                    <a href="#ubicacion" class="text-sm font-medium text-gray-300 hover:text-gold transition-colors">Ubicación</a>
+                </nav>
+
+                <!-- Acciones (Carrito & Menú Móvil) -->
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleCart()" class="relative flex items-center gap-2 px-4 py-2.5 rounded-full bg-charcoal border border-gold/40 hover:border-gold text-sm font-medium text-white transition-all group">
+                        <i class="fa-solid fa-bag-shopping text-gold group-hover:scale-110 transition-transform"></i>
+                        <span class="hidden sm:inline">Pedido</span>
+                        <span id="cart-badge" class="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-obsidian bg-gold rounded-full">0</span>
+                    </button>
+
+                    <!-- Botón Hamburguesa Móvil -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg text-gray-300 hover:text-gold hover:bg-charcoal transition-colors" aria-label="Abrir menú">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-charcoal border-b border-white/10 px-4 pt-2 pb-6 space-y-2">
+            <a href="#inicio" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-200 hover:bg-obsidian hover:text-gold">Inicio</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-200 hover:bg-obsidian hover:text-gold">Menú</a>
+            <a href="#experiencia" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-200 hover:bg-obsidian hover:text-gold">Experiencia</a>
+            <a href="#reservaciones" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-200 hover:bg-obsidian hover:text-gold">Reservaciones</a>
+            <a href="#ubicacion" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-lg text-base font-medium text-gray-200 hover:bg-obsidian hover:text-gold">Ubicación</a>
+        </div>
+    </header>
+
+<!-- ==================== SECCIÓN HERO ==================== -->
+<section id="inicio" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+    <!-- Imagen de fondo con superposición oscura suavizada -->
+    <div class="absolute inset-0 z-0">
+        <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=1920&q=80"
+            alt="Alta cocina japonesa y china"
+            class="w-full h-full object-cover object-right sm:object-center opacity-75 brightness-105 contrast-105 scale-100"
+            onerror="this.style.display='none'">
+        <!-- Degradado horizontal: más oscuro donde va el texto, más libre a la derecha -->
+        <div class="absolute inset-0 bg-gradient-to-r from-obsidian/90 via-obsidian/55 to-obsidian/15"></div>
+        <!-- Degradado vertical sutil arriba y abajo para fundir con el resto de la página -->
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-obsidian/45"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full">
+        <div class="max-w-3xl animate-fade-in">
+            <!-- Sello superior -->
+            <div
+                class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-charcoal/90 border border-gold/30 mb-6">
+                <span class="w-2 h-2 rounded-full bg-vermilion animate-pulse"></span>
+                <span class="text-xs uppercase tracking-[0.2em] text-gold font-semibold">Fusión Imperial & Precisión
+                    Nipona</span>
+            </div>
+
+            <!-- Título Principal -->
+            <h1 class="text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.08] mb-6 drop-shadow-md">
+                Donde el Filo del <span class="text-gold italic">Itamae</span> Encuentra el Fuego del <span
+                    class="text-jadeLight italic">Wok</span>
+            </h1>
+
+            <!-- Subtítulo -->
+            <p class="text-lg sm:text-xl text-gray-200 font-light leading-relaxed mb-10 max-w-2xl drop-shadow-sm">
+                Una experiencia gastronómica sensorial que honra la pureza minimalista de Tokio y la opulencia milenaria
+                de Cantón y Pekín en cada bocado.
+            </p>
+
+            <!-- Botones de Acción -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-14">
+                <a href="#menu"
+                    class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gold hover:bg-goldLight text-obsidian font-semibold text-base transition-all shadow-lg shadow-gold/20">
+                    <span>Explorar Menú</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </svg>
+                </a>
+                <a href="#reservaciones"
+                    class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-charcoal/90 hover:bg-slateDark text-white border border-white/20 hover:border-gold font-medium text-base transition-all">
+                    <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4" />
+                        <path d="M8 2v4" />
+                        <path d="M3 10h18" />
+                    </svg>
+                    <span>Reservar Mesa</span>
+                </a>
+            </div>
+
+            <!-- Sellos de Autenticidad / Estadísticas -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-8 border-t border-white/15">
+                <div>
+                    <p class="font-serif text-3xl font-bold text-gold">100%</p>
+                    <p class="text-xs uppercase tracking-wider text-gray-300 mt-1">Pesca Sustentable & Fresca</p>
+                </div>
+                <div>
+                    <p class="font-serif text-3xl font-bold text-white">2 Culturas</p>
+                    <p class="text-xs uppercase tracking-wider text-gray-300 mt-1">Maestros Itamae & Wok</p>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                    <p class="font-serif text-3xl font-bold text-jadeLight">+45</p>
+                    <p class="text-xs uppercase tracking-wider text-gray-300 mt-1">Etiquetas de Sake & Té</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- ==================== SECCIÓN MENÚ INTERACTIVO ==================== -->
+    <section id="menu" class="py-24 bg-charcoal asian-pattern border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Encabezado de Sección -->
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Carta de Autor</span>
+                <h2 class="text-4xl sm:text-5xl font-bold text-white mt-2 mb-4">Nuestra Selección Culinaria</h2>
+                <p class="text-gray-400 text-sm sm:text-base">
+                    Platillos elaborados al momento con insumos importados de Japón, especias orientales y productos
+                    orgánicos locales.
+                </p>
+            </div>
+    
+            <!-- Pestañas de Filtro -->
+            <div id="menu-filters" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12">
+                <button onclick="filterMenu('todos')" data-filter="todos"
+                    class="filter-btn active px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-gold text-obsidian shadow-md">
+                    Todos los Platillos
+                </button>
+                <button onclick="filterMenu('japonesa')" data-filter="japonesa"
+                    class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-obsidian text-gray-300 border border-white/10 hover:border-gold">
+                    🇯🇵 Cocina Japonesa
+                </button>
+                <button onclick="filterMenu('china')" data-filter="china"
+                    class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-obsidian text-gray-300 border border-white/10 hover:border-gold">
+                    🇨🇳 Cocina China
+                </button>
+                <button onclick="filterMenu('bebidas')" data-filter="bebidas"
+                    class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-obsidian text-gray-300 border border-white/10 hover:border-gold">
+                    🍶 Bebidas y Sake
+                </button>
+                <button onclick="filterMenu('postres')" data-filter="postres"
+                    class="filter-btn px-5 py-2.5 rounded-full text-sm font-medium transition-all bg-obsidian text-gray-300 border border-white/10 hover:border-gold">
+                    🍵 Postres
+                </button>
+            </div>
+    
+            <!-- Grid de Platillos -->
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Las tarjetas se renderizan dinámicamente con JavaScript -->
+            </div>
+    
+            <!-- Enlace a otra página cuando hay más de 9 platillos -->
+            <div id="menu-more-action" class="mt-12 text-center"></div>
+        </div>
+    </section>
+
+    <!-- ==================== SECCIÓN EXPERIENCIA / FILOSOFÍA ==================== -->
+    <section id="experiencia" class="py-24 bg-obsidian border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Dualidad Gastronómica</span>
+                <h2 class="text-4xl sm:text-5xl font-bold text-white mt-2 mb-4">Dos Almas, Una Mesa</h2>
+                <p class="text-gray-400 text-sm sm:text-base">
+                    En Kuro & Jade celebramos el equilibrio del Yin y el Yang culinario: la serenidad del corte crudo frente a la intensidad del fuego vivo.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <!-- Columna 1: Arte del Itamae (Japón) -->
+                <div class="group relative rounded-2xl overflow-hidden bg-charcoal border border-white/10 hover:border-gold/40 transition-all p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-vermilion/20 text-vermilion border border-vermilion/30">
+                                Tradición Nipona
+                            </span>
+                            <span class="font-serif text-3xl text-gold/40">板前</span>
+                        </div>
+                        <h3 class="text-3xl font-bold text-white mb-4">El Arte del Itamae</h3>
+                        <p class="text-gray-300 leading-relaxed mb-6">
+                            Nuestros maestros susheros honran la filosofía <em>Shun</em>, seleccionando cortes de pescado en su punto óptimo de maduración. Con cuchillos forjados a mano en Sakai, cada pieza de nigiri, sashimi y rollo de autor expresa respeto absoluto por la pureza del ingrediente y el arroz avinagrado a temperatura corporal.
+                        </p>
+                    </div>
+                    <div class="relative h-56 rounded-xl overflow-hidden mt-4">
+                        <img src="https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=900&q=80" 
+                             alt="Maestro Itamae preparando sushi" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                             onerror="this.src='https://placehold.co/800x400/161616/d4af37?text=Arte+del+Itamae'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent"></div>
+                        <span class="absolute bottom-3 left-4 text-xs text-gold font-medium tracking-wider uppercase">Barra Omakase & Sashimi</span>
+                    </div>
+                </div>
+
+                <!-- Columna 2: El Fuego del Wok (China) -->
+                <div class="group relative rounded-2xl overflow-hidden bg-charcoal border border-white/10 hover:border-jade/50 transition-all p-8 sm:p-10 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-jade/20 text-jadeLight border border-jade/30">
+                                Herencia Imperial
+                            </span>
+                            <span class="font-serif text-3xl text-jadeLight/40">鑊氣</span>
+                        </div>
+                        <h3 class="text-3xl font-bold text-white mb-4">El Fuego del Wok & Dim Sum</h3>
+                        <p class="text-gray-300 leading-relaxed mb-6">
+                            Dominamos el codiciado <em>Wok Hei</em> (el aliento del dragón): cocción ultrarrápida a altas temperaturas que sella los jugos y aporta un aroma ahumado inconfundible. Desde nuestro Pato Laqueado estilo Pekín horneado lentamente hasta delicados Dim Sum plegados a mano al vapor de bambú.
+                        </p>
+                    </div>
+                    <div class="relative h-56 rounded-xl overflow-hidden mt-4">
+                        <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=80" 
+                             alt="Dim Sum y cocina china tradicional" 
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                             onerror="this.src='https://placehold.co/800x400/161616/2e8b57?text=Fuego+del+Wok'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent"></div>
+                        <span class="absolute bottom-3 left-4 text-xs text-jadeLight font-medium tracking-wider uppercase">Wok Artesanal & Vaporera de Bambú</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECCIÓN DE RESEÑAS ==================== -->
+    <section id="resenas" class="py-24 bg-obsidian asian-pattern border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Encabezado y Calificación General -->
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Voces de Nuestros
+                    Comensales</span>
+                <h2 class="text-4xl sm:text-5xl font-bold text-white mt-2 mb-4">Experiencias en Kuro &amp; Jade</h2>
+                <p class="text-gray-400 text-sm sm:text-base mb-6">
+                    La opinión de quienes disfrutan nuestra barra omakase y cocina al wok inspira cada servicio.
+                </p>
+    
+                <!-- Resumen de estrellas -->
+                <div class="inline-flex items-center gap-4 px-6 py-3 rounded-full bg-charcoal border border-gold/30">
+                    <span id="avg-rating" class="font-serif text-3xl font-bold text-gold">4.9</span>
+                    <div class="text-left">
+                        <div class="flex items-center gap-1 text-gold text-sm" aria-label="Calificación promedio 4.9 de 5">
+                            <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+                        </div>
+                        <p id="total-reviews-count" class="text-[11px] text-gray-400">Basado en 3 reseñas verificadas</p>
+                    </div>
+                </div>
+            </div>
+    
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Formulario para dejar reseña (5 columnas en escritorio) -->
+                <div class="lg:col-span-5 bg-charcoal border border-white/10 rounded-2xl p-6 sm:p-8 shadow-xl">
+                    <h3 class="text-2xl font-bold text-white mb-2">Comparte tu Experiencia</h3>
+                    <p class="text-xs text-gray-400 mb-6">Selecciona tu calificación y cuéntanos qué platillo te conquistó.
+                    </p>
+    
+                    <form id="review-form" onsubmit="handleReviewSubmit(event)" class="space-y-4">
+                        <div>
+                            <label for="rev-name" class="block text-xs uppercase tracking-wider text-gray-400 mb-1.5">Tu
+                                Nombre</label>
+                            <input type="text" id="rev-name" required placeholder="Ej. Mariana López"
+                                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/10 focus:border-gold focus:outline-none text-sm text-white placeholder-gray-500">
+                        </div>
+    
+                        <div>
+                            <label for="rev-dish"
+                                class="block text-xs uppercase tracking-wider text-gray-400 mb-1.5">Platillo Favorito
+                                (Opcional)</label>
+                            <input type="text" id="rev-dish" placeholder="Ej. Otoro Nigiri o Pato Pekín"
+                                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/10 focus:border-gold focus:outline-none text-sm text-white placeholder-gray-500">
+                        </div>
+    
+                        <!-- Selector interactivo de estrellas -->
+                        <div>
+                            <span class="block text-xs uppercase tracking-wider text-gray-400 mb-1.5">Calificación</span>
+                            <div id="star-selector" class="flex items-center gap-2 text-2xl">
+                                <button type="button" data-value="1" onclick="setReviewRating(1)"
+                                    class="star-btn text-gold transition-transform hover:scale-110 cursor-pointer"
+                                    aria-label="1 estrella">★</button>
+                                <button type="button" data-value="2" onclick="setReviewRating(2)"
+                                    class="star-btn text-gold transition-transform hover:scale-110 cursor-pointer"
+                                    aria-label="2 estrellas">★</button>
+                                <button type="button" data-value="3" onclick="setReviewRating(3)"
+                                    class="star-btn text-gold transition-transform hover:scale-110 cursor-pointer"
+                                    aria-label="3 estrellas">★</button>
+                                <button type="button" data-value="4" onclick="setReviewRating(4)"
+                                    class="star-btn text-gold transition-transform hover:scale-110 cursor-pointer"
+                                    aria-label="4 estrellas">★</button>
+                                <button type="button" data-value="5" onclick="setReviewRating(5)"
+                                    class="star-btn text-gold transition-transform hover:scale-110 cursor-pointer"
+                                    aria-label="5 estrellas">★</button>
+                                <span id="rating-label" class="ml-2 text-xs text-gray-400 font-medium">5 de 5 ·
+                                    Excelente</span>
+                            </div>
+                        </div>
+    
+                        <div>
+                            <label for="rev-comment" class="block text-xs uppercase tracking-wider text-gray-400 mb-1.5">Tu
+                                Comentario</label>
+                            <textarea id="rev-comment" rows="3" required
+                                placeholder="Cuéntanos sobre el sabor, el ambiente y la atención..."
+                                class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/10 focus:border-gold focus:outline-none text-sm text-white placeholder-gray-500 resize-none"></textarea>
+                        </div>
+    
+                        <button type="submit"
+                            class="w-full py-3.5 rounded-full bg-gold hover:bg-goldLight text-obsidian font-semibold text-sm transition-all shadow-lg shadow-gold/20 cursor-pointer">
+                            Publicar Reseña
+                        </button>
+                    </form>
+                </div>
+    
+                <!-- Lista de comentarios de usuarios (7 columnas en escritorio) -->
+                <div id="reviews-list" class="lg:col-span-7 space-y-5">
+                    <!-- Se renderiza dinámicamente desde script.js -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SISTEMA DE RESERVACIONES INTERACTIVO ==================== -->
+    <section id="reservaciones" class="py-24 bg-charcoal asian-pattern border-t border-white/5">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-obsidian rounded-3xl border border-gold/25 p-8 sm:p-12 shadow-2xl">
+                <div class="text-center max-w-xl mx-auto mb-10">
+                    <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Hospitalidad Omotenashi</span>
+                    <h2 class="text-4xl font-bold text-white mt-2 mb-3">Reserva tu Experiencia</h2>
+                    <p class="text-gray-400 text-sm">
+                        Asegura tu lugar en nuestra exclusiva barra de sushi, el salón principal o nuestra terraza rodeada de bambú.
+                    </p>
+                </div>
+
+                <!-- Formulario de Reservación -->
+                <form id="reservation-form" onsubmit="handleReservation(event)" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Nombre -->
+                        <div>
+                            <label for="res-name" class="block text-xs uppercase tracking-wider text-gray-400 mb-2">Nombre Completo *</label>
+                            <input type="text" id="res-name" required placeholder="Ej. Alejandro Mendoza"
+                                   class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-gold transition-colors">
+                        </div>
+                        <!-- Teléfono / Correo -->
+                        <div>
+                            <label for="res-contact" class="block text-xs uppercase tracking-wider text-gray-400 mb-2">Teléfono o Correo *</label>
+                            <input type="text" id="res-contact" required placeholder="Ej. 55 1234 5678"
+                                   class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-gold transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <!-- Fecha -->
+                        <div>
+                            <label for="res-date" class="block text-xs uppercase tracking-wider text-gray-400 mb-2">Fecha *</label>
+                            <input type="date" id="res-date" required
+                                   class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/10 text-white focus:outline-none focus:border-gold transition-colors">
+                        </div>
+                        <!-- Hora -->
+                        <div>
+                            <label for="res-time" class="block text-xs uppercase tracking-wider text-gray-400 mb-2">Horario *</label>
+                            <select id="res-time" required
+                                    class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/10 text-white focus:outline-none focus:border-gold transition-colors">
+                                <option value="13:30">13:30 hrs (Comida)</option>
+                                <option value="15:00">15:00 hrs (Comida)</option>
+                                <option value="19:00">19:00 hrs (Cena)</option>
+                                <option value="20:30" selected>20:30 hrs (Cena Estelar)</option>
+                                <option value="22:00">22:00 hrs (Cena Tardía)</option>
+                            </select>
+                        </div>
+                        <!-- Personas -->
+                        <div>
+                            <label for="res-guests" class="block text-xs uppercase tracking-wider text-gray-400 mb-2">Comensales *</label>
+                            <select id="res-guests" required
+                                    class="w-full px-4 py-3.5 rounded-xl bg-charcoal border border-white/10 text-white focus:outline-none focus:border-gold transition-colors">
+                                <option value="2 Personas">2 Personas</option>
+                                <option value="3 Personas">3 Personas</option>
+                                <option value="4 Personas">4 Personas</option>
+                                <option value="6 Personas">6 Personas</option>
+                                <option value="8+ Personas (Privado)">8+ Personas (Salón Privado)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Selección de Zona Preferida -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-gray-400 mb-3">Zona Preferida</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="res-zone" value="Barra de Sushi (Omakase)" class="peer sr-only" checked>
+                                <div class="p-4 rounded-xl bg-charcoal border border-white/10 peer-checked:border-gold peer-checked:bg-gold/10 transition-all">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-semibold text-white text-sm">Barra de Sushi</span>
+                                        <i class="fa-solid fa-fish-fins text-gold text-xs"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Frente a nuestros maestros Itamae.</p>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="radio" name="res-zone" value="Salón Imperial" class="peer sr-only">
+                                <div class="p-4 rounded-xl bg-charcoal border border-white/10 peer-checked:border-gold peer-checked:bg-gold/10 transition-all">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-semibold text-white text-sm">Salón Imperial</span>
+                                        <i class="fa-solid fa-crown text-vermilion text-xs"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Ambiente íntimo con lámparas de seda.</p>
+                                </div>
+                            </label>
+
+                            <label class="cursor-pointer">
+                                <input type="radio" name="res-zone" value="Terraza Zen" class="peer sr-only">
+                                <div class="p-4 rounded-xl bg-charcoal border border-white/10 peer-checked:border-gold peer-checked:bg-gold/10 transition-all">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="font-semibold text-white text-sm">Terraza Zen</span>
+                                        <i class="fa-solid fa-leaf text-jadeLight text-xs"></i>
+                                    </div>
+                                    <p class="text-xs text-gray-400">Jardín exterior con fuente de bambú.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Notas especiales -->
+                    <div>
+                        <label for="res-notes" class="block text-xs uppercase tracking-wider text-gray-400 mb-2">Peticiones Especiales (Opcional)</label>
+                        <input type="text" id="res-notes" placeholder="Alergias, aniversario, cumpleaños, mesa tranquila..."
+                               class="w-full px-4 py-3 rounded-xl bg-charcoal border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-gold transition-colors">
+                    </div>
+
+                    <button type="submit" class="w-full py-4 rounded-full bg-gold hover:bg-goldLight text-obsidian font-bold text-base transition-all shadow-lg shadow-gold/20">
+                        Confirmar Reservación
+                    </button>
+                </form>
+
+                <!-- Confirmación de Reserva (Oculta inicialmente) -->
+                <div id="reservation-confirmation" class="hidden text-center py-6 animate-fade-in">
+                    <div class="w-16 h-16 rounded-full bg-jade/20 border border-jade text-jadeLight flex items-center justify-center mx-auto mb-5 text-2xl">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-white mb-2">¡Reservación Confirmada!</h3>
+                    <p class="text-gray-400 text-sm mb-6">Será un honor recibirte en Kuro & Jade. Presenta este código en recepción:</p>
+                    
+                    <div class="inline-block px-6 py-3 rounded-xl bg-charcoal border border-gold/50 mb-6">
+                        <span class="text-xs uppercase tracking-widest text-gray-400 block">Código de Reserva</span>
+                        <span id="res-code" class="font-mono text-2xl font-bold text-gold tracking-wider">KJ-8492</span>
+                    </div>
+
+                    <div id="res-summary" class="max-w-md mx-auto bg-charcoal/70 rounded-xl p-5 text-left text-sm space-y-2 border border-white/10 mb-8">
+                        <!-- Detalles dinámicos -->
+                    </div>
+
+                    <button onclick="resetReservation()" class="px-6 py-2.5 rounded-full border border-white/20 hover:border-gold text-sm text-gray-300 hover:text-white transition-colors">
+                        Hacer otra reservación
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== UBICACIÓN Y FOOTER ==================== -->
+    <footer id="ubicacion" class="bg-obsidian border-t border-white/10 pt-20 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-16 border-b border-white/10">
+                <!-- Columna 1: Marca -->
+                <div>
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-9 h-9 rounded-full border border-gold/60 flex items-center justify-center bg-charcoal">
+                            <span class="font-serif text-lg font-bold text-gold">黒</span>
+                        </div>
+                        <span class="font-serif text-2xl font-bold tracking-wider text-white">KURO <span class="text-gold">&</span> JADE</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Alta cocina contemporánea que celebra el encuentro armónico entre la técnica ancestral japonesa y el esplendor gastronómico chino.
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <a href="https://www.instagram.com/kuroandjade" aria-label="Instagram" class="w-10 h-10 rounded-full bg-charcoal border border-white/10 hover:border-gold flex items-center justify-center text-gray-300 hover:text-gold transition-colors">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="https://www.facebook.com/kuroandjade" aria-label="Facebook" class="w-10 h-10 rounded-full bg-charcoal border border-white/10 hover:border-gold flex items-center justify-center text-gray-300 hover:text-gold transition-colors">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.tiktok.com/@kuroandjade" aria-label="TikTok" class="w-10 h-10 rounded-full bg-charcoal border border-white/10 hover:border-gold flex items-center justify-center text-gray-300 hover:text-gold transition-colors">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Columna 2: Dirección y Contacto -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-5">Ubicación & Contacto</h4>
+                    <ul class="space-y-3.5 text-sm text-gray-400">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot text-gold mt-1"></i>
+                            <span>Av. Emilio Castelar 214, Polanco IV Secc,<br>Miguel Hidalgo, 11550 CDMX, México</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-phone text-gold"></i>
+                            <span>+52 (55) 5280-9410</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-envelope text-gold"></i>
+                            <span>concierge@kuroandjade.mx</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Columna 3: Horarios -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-5">Horarios de Servicio</h4>
+                    <ul class="space-y-3 text-sm text-gray-400">
+                        <li class="flex justify-between">
+                            <span>Lunes a Miércoles</span>
+                            <span class="text-white font-medium">13:30 – 23:00</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Jueves a Sábado</span>
+                            <span class="text-gold font-medium">13:30 – 00:30</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Domingo</span>
+                            <span class="text-white font-medium">13:30 – 21:00</span>
+                        </li>
+                    </ul>
+                    <div class="mt-4 p-3 rounded-xl bg-charcoal border border-white/5 text-xs text-gray-400">
+                        <i class="fa-solid fa-car text-jadeLight mr-1.5"></i> Servicio de Valet Parking disponible.
+                    </div>
+                </div>
+
+                <!-- Columna 4: Enlaces Rápidos -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-5">Navegación</h4>
+                    <ul class="space-y-2.5 text-sm text-gray-400">
+                        <li><a href="#inicio" class="hover:text-gold transition-colors">Inicio</a></li>
+                        <li><a href="#menu" class="hover:text-gold transition-colors">Menú Degustación & Carta</a></li>
+                        <li><a href="#experiencia" class="hover:text-gold transition-colors">Filosofía Itamae & Wok</a></li>
+                        <li><a href="#reservaciones" class="hover:text-gold transition-colors">Reservaciones Privadas</a></li>
+                        <li><button onclick="toggleCart()" class="hover:text-gold transition-colors">Pedido para Llevar</button></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
+                <p>&copy; 2026 Kuro & Jade Alta Cocina Asiática. Todos los derechos reservados.</p>
+                <p>Precios expresados en Pesos Mexicanos (MXN) con IVA incluido.</p>
+            </div>
+
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            
+            <div class="flex items-center gap-4">
+                <a href="privacidad.html" class="text-gold font-medium">Política de Privacidad</a>
+                <a href="terminos.html" class="hover:text-gold transition-colors">Términos y Condiciones</a>
+            </div>
+        </div>
+        </div>
+    </footer>
+
+    <!-- ==================== CARRITO LATERAL DESLIZANTE (DRAWER) ==================== -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    
+    <aside id="cart-drawer"
+        class="fixed top-0 right-0 h-full w-full max-w-md bg-charcoal border-l border-gold/25 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+        <!-- Cabecera del Carrito -->
+        <div class="p-6 border-b border-white/10 flex items-center justify-between bg-obsidian">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-bag-shopping text-gold text-xl"></i>
+                <div>
+                    <h3 class="text-xl font-bold text-white">Tu Pedido Gourmet</h3>
+                    <p class="text-xs text-gray-400">Para recoger o entrega a domicilio</p>
+                </div>
+            </div>
+            <button type="button" onclick="toggleCart()"
+                class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-charcoal transition-colors"
+                aria-label="Cerrar carrito">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+    
+        <!-- Selector Tipo de Entrega -->
+        <div class="px-6 pt-4">
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-obsidian border border-white/10">
+                <button type="button" onclick="setDeliveryType('domicilio')" id="btn-domicilio"
+                    class="py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all">
+                    <i class="fa-solid fa-motorcycle mr-1"></i> A Domicilio
+                </button>
+                <button type="button" onclick="setDeliveryType('recoger')" id="btn-recoger"
+                    class="py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all">
+                    <i class="fa-solid fa-store mr-1"></i> Pick-Up en Restaurante
+                </button>
+            </div>
+        </div>
+    
+        <!-- Cuerpo desplazable: Platillos + Datos del Cliente, Entrega y Pago -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Lista de Productos en Carrito -->
+            <div id="cart-items" class="space-y-4">
+                <!-- Renderizado dinámico -->
+            </div>
+    
+            <!-- Checkout: Datos del cliente, entrega y pago -->
+            <div id="checkout-details" class="space-y-4 pt-4 border-t border-white/10">
+                <!-- Datos del cliente -->
+                <div class="space-y-2.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-gold">Datos del Cliente</p>
+                    <input type="text" id="order-name" placeholder="Nombre completo *"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 focus:border-gold text-sm text-white placeholder-gray-500 outline-none">
+                    <input type="tel" id="order-phone" placeholder="Teléfono de contacto (10 dígitos) *"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 focus:border-gold text-sm text-white placeholder-gray-500 outline-none">
+                </div>
+    
+                <!-- Lugar de entrega (A Domicilio) -->
+                <div id="delivery-address-box" class="space-y-2.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-gold">Lugar de Entrega</p>
+                    <input type="text" id="order-street" placeholder="Calle, número exterior e interior *"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 focus:border-gold text-sm text-white placeholder-gray-500 outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="order-colonia" placeholder="Colonia *"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 focus:border-gold text-sm text-white placeholder-gray-500 outline-none">
+                        <input type="text" id="order-cp" placeholder="C.P. / Municipio"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 focus:border-gold text-sm text-white placeholder-gray-500 outline-none">
+                    </div>
+                    <input type="text" id="order-ref" placeholder="Referencias (color de fachada, piso, etc.)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-white/10 focus:border-gold text-sm text-white placeholder-gray-500 outline-none">
+                </div>
+    
+                <!-- Mensaje cuando elige Pick-Up -->
+                <div id="pickup-location-box"
+                    class="hidden p-3.5 rounded-xl bg-obsidian border border-jade/30 text-xs text-gray-300">
+                    <p class="font-semibold text-jadeLight mb-1">Recoger en Sucursal</p>
+                    <p>Entrega directa en mostrador (25 min aprox.) sin costo de envío.</p>
+                </div>
+    
+<!-- Formas de pago -->
+<div class="space-y-2.5">
+    <p class="text-xs font-bold uppercase tracking-wider text-gold">Forma de Pago</p>
+    <div class="grid grid-cols-3 gap-2 text-xs">
+        <label class="cursor-pointer">
+            <input type="radio" name="payment-method" value="Efectivo" class="peer sr-only" checked
+                onchange="updatePaymentFields()">
+            <div
+                class="py-2.5 px-2 rounded-xl bg-obsidian border border-white/10 peer-checked:border-gold peer-checked:bg-gold/10 text-center font-medium text-gray-300 peer-checked:text-gold transition-all">
+                Efectivo
+            </div>
+        </label>
+        <label class="cursor-pointer">
+            <input type="radio" name="payment-method" value="Tarjeta" class="peer sr-only"
+                onchange="updatePaymentFields()">
+            <div
+                class="py-2.5 px-2 rounded-xl bg-obsidian border border-white/10 peer-checked:border-gold peer-checked:bg-gold/10 text-center font-medium text-gray-300 peer-checked:text-gold transition-all">
+                Tarjeta
+            </div>
+        </label>
+        <label class="cursor-pointer">
+            <input type="radio" name="payment-method" value="Transferencia" class="peer sr-only"
+                onchange="updatePaymentFields()">
+            <div
+                class="py-2.5 px-2 rounded-xl bg-obsidian border border-white/10 peer-checked:border-gold peer-checked:bg-gold/10 text-center font-medium text-gray-300 peer-checked:text-gold transition-all">
+                Transferencia
+            </div>
+        </label>
+    </div>
+
+    <!-- 1) Detalle para Efectivo -->
+    <div id="payment-cash-box" class="pt-1">
+        <input type="number" id="order-cash-with" min="0" step="10" placeholder="¿Con cuánto pagas? (opcional, ej. 500)"
+            class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-white/10 focus:border-gold text-xs text-white placeholder-gray-500 outline-none">
+    </div>
+
+<!-- 2) Detalle para Tarjeta -->
+<div id="payment-card-box" class="hidden pt-1 space-y-2 p-3 rounded-xl bg-obsidian border border-white/10 text-xs">
+    <div class="flex items-center justify-between text-gray-300">
+        <span class="font-semibold text-gold">Pago con Tarjeta</span>
+        <span class="text-[11px] text-jadeLight">Pasarela de Pago</span>
+    </div>
+    <select id="order-card-mode" onchange="toggleGatewayNotice()"
+        class="w-full px-3 py-2 rounded-lg bg-charcoal border border-white/10 focus:border-gold text-xs text-white outline-none">
+        <option value="Pasarela de pago en línea">Cargo en línea mediante pasarela de pago</option>
+        <option value="Terminal al entregar">Cobro con terminal al entregar (domicilio / mostrador)</option>
+    </select>
+    <p id="gateway-payment-notice" class="text-[11px] text-gray-400 leading-relaxed">
+        El cargo se procesa de forma segura a través de pasarela de pago (sin guardar datos de tarjeta en este sitio).
+    </p>
+</div>
+
+    <!-- 3) Detalle para Transferencia -->
+    <div id="payment-transfer-box"
+        class="hidden pt-1 space-y-2 p-3 rounded-xl bg-obsidian border border-white/10 text-xs">
+        <div class="text-gray-300 space-y-1">
+            <p class="font-semibold text-gold">Datos para Transferencia SPEI</p>
+            <p class="text-[11px] text-gray-400">Banco: <span class="text-white">BBVA / STP (Demo)</span></p>
+            <p class="text-[11px] text-gray-400">CLABE: <span
+                    class="font-mono text-jadeLight select-all">012180015987654321</span></p>
+            <p class="text-[11px] text-gray-400">Beneficiario: <span class="text-white">Kuro &amp; Jade Alta
+                    Cocina</span></p>
+        </div>
+        <input type="text" id="order-transfer-ref" placeholder="Clave de rastreo o referencia (opcional)"
+            class="w-full px-3 py-2 rounded-lg bg-charcoal border border-white/10 focus:border-gold text-xs text-white placeholder-gray-500 outline-none">
+    </div>
+</div>
+            </div>
+        </div>
+    
+        <!-- Pie del Carrito / Total y Botón de Ordenar -->
+        <div id="cart-footer" class="p-6 border-t border-white/10 bg-obsidian space-y-4">
+            <div class="space-y-1.5 text-sm">
+                <div class="flex justify-between text-gray-400">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00 MXN</span>
+                </div>
+                <div class="flex justify-between text-gray-400">
+                    <span>Envío / Empaque Térmico</span>
+                    <span id="cart-shipping">$45.00 MXN</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold text-white pt-2 border-t border-white/10">
+                    <span>Total</span>
+                    <span id="cart-total" class="text-gold">$0.00 MXN</span>
+                </div>
+            </div>
+    
+            <button type="button" id="checkout-btn" onclick="checkoutOrder()" disabled
+                class="w-full py-3.5 rounded-full bg-gold hover:bg-goldLight disabled:opacity-40 disabled:cursor-not-allowed text-obsidian font-bold text-sm transition-all shadow-lg">
+                Realizar Pedido Ahora
+            </button>
+        </div>
+    </aside>
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-obsidian border border-gold text-white text-sm font-medium shadow-2xl flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-jadeLight"></i>
+        <span id="toast-msg">Platillo agregado al pedido</span>
+    </div>
+
+    
+</body>
+</html>

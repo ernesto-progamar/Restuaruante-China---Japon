@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta Completa | Kuro &amp; Jade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="stile.css">
+</head>
+
+<body class="bg-obsidian text-gray-100 asian-pattern min-h-screen flex flex-col">
+
+    <!-- Barra superior simple -->
+    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <a href="index.html#menu"
+                class="inline-flex items-center gap-2.5 text-sm font-semibold text-gold hover:text-goldLight transition-colors">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Volver al Menú Principal</span>
+            </a>
+
+            <a href="index.html" class="font-serif text-2xl font-bold tracking-wide text-white">
+                KURO <span class="text-gold">&amp;</span> JADE
+            </a>
+
+            <button type="button" onclick="toggleCart()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-charcoal hover:bg-slateDark border border-gold/40 text-xs font-semibold text-white transition-all">
+                <i class="fa-solid fa-bag-shopping text-gold"></i>
+                <span>Pedido</span>
+                <span id="cart-badge" class="px-2 py-0.5 rounded-full bg-gold text-obsidian font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Selección Extendida</span>
+                <h1 id="extended-title" class="text-4xl sm:text-5xl font-bold text-white mt-2 mb-3">Platillos Restantes
+                </h1>
+                <p id="extended-subtitle" class="text-gray-400 text-sm sm:text-base">
+                    Explora el resto de nuestra carta disponible en cocina.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
+                <button type="button" id="btn-solo-restantes" onclick="setExtendedMode('restantes')"
+                    class="px-5 py-2.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition-all">
+                    Solo Restantes (desde el #10)
+                </button>
+                <button type="button" id="btn-todos-categoria" onclick="setExtendedMode('todos')"
+                    class="px-5 py-2.5 rounded-full text-xs font-semibold bg-charcoal text-gray-300 border border-white/10 hover:border-gold transition-all">
+                    Ver Todos de Esta Categoría
+                </button>
+            </div>
+
+            <div id="extended-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+    </main>
+
+    <!-- Drawer del Carrito (mismos IDs que espera script.js) -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/70 z-40 hidden"></div>
+    <aside id="cart-drawer"
+        class="fixed top-0 right-0 h-full w-full max-w-md bg-charcoal border-l border-white/10 z-50 translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-6 border-b border-white/10 flex items-center justify-between">
+            <h2 class="text-xl font-bold text-white">Tu Pedido</h2>
+            <button type="button" onclick="toggleCart()" class="text-gray-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <div class="px-6 pt-4 grid grid-cols-2 gap-2">
+            <button type="button" id="btn-domicilio" onclick="setDeliveryType('domicilio')"
+                class="py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all">
+                A Domicilio
+            </button>
+            <button type="button" id="btn-recoger" onclick="setDeliveryType('recoger')"
+                class="py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all">
+                Recoger
+            </button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+        <div class="p-6 border-t border-white/10 bg-obsidian/60 space-y-2 text-sm">
+            <div class="flex justify-between text-gray-400">
+                <span>Subtotal</span>
+                <span id="cart-subtotal">$0.00 MXN</span>
+            </div>
+            <div class="flex justify-between text-gray-400">
+                <span>Envío</span>
+                <span id="cart-shipping">$0.00 MXN</span>
+            </div>
+            <div class="flex justify-between text-white font-bold text-base pt-2 border-t border-white/10">
+                <span>Total</span>
+                <span id="cart-total" class="text-gold">$0.00 MXN</span>
+            </div>
+            <button type="button" id="checkout-btn" onclick="checkoutOrder()" disabled
+                class="w-full mt-4 py-3 rounded-full bg-gold hover:bg-goldLight disabled:opacity-40 text-obsidian font-bold text-sm transition-all">
+                Confirmar Pedido
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast -->
+    <div id="toast"
+        class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-charcoal border border-gold/50 text-white text-xs font-medium shadow-xl opacity-0 translate-y-2 transition-all pointer-events-none">
+        <span id="toast-msg"></span>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const HOME_LIMIT = 9;
+        let extendedMode = 'restantes';
+        let categoriaActual = 'todos';
+
+        function setExtendedMode(mode) {
+            extendedMode = mode;
+            const btnRest = document.getElementById('btn-solo-restantes');
+            const btnAll = document.getElementById('btn-todos-categoria');
+
+            if (mode === 'restantes') {
+                btnRest.className = 'px-5 py-2.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition-all';
+                btnAll.className = 'px-5 py-2.5 rounded-full text-xs font-semibold bg-charcoal text-gray-300 border border-white/10 hover:border-gold transition-all';
+            } else {
+                btnAll.className = 'px-5 py-2.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition-all';
+                btnRest.className = 'px-5 py-2.5 rounded-full text-xs font-semibold bg-charcoal text-gray-300 border border-white/10 hover:border-gold transition-all';
+            }
+            renderExtendedMenu();
+        }
+
+        function renderExtendedMenu() {
+            const grid = document.getElementById('extended-grid');
+            const titleEl = document.getElementById('extended-title');
+
+            const filtered = categoriaActual === 'todos'
+                ? menuData
+                : menuData.filter(item => item.category === categoriaActual);
+
+            const itemsToShow = extendedMode === 'restantes'
+                ? filtered.slice(HOME_LIMIT)
+                : filtered;
+
+            titleEl.textContent = extendedMode === 'restantes'
+                ? `Platillos Restantes (${itemsToShow.length})`
+                : `Todos los Platillos (${itemsToShow.length})`;
+
+            if (itemsToShow.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 text-gray-400 text-sm">
+                        No hay más platillos adicionales en esta selección.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = itemsToShow.map(item => {
+                const badgeColor = item.origin === 'Japón'
+                    ? 'bg-vermilion/90 text-white'
+                    : item.origin === 'China'
+                        ? 'bg-jade/90 text-white'
+                        : 'bg-gold text-obsidian';
+
+                const safeId = Number(item.id);
+                const safePrice = Number(item.price) || 0;
+
+                return `
+                    <article class="group bg-obsidian rounded-2xl overflow-hidden border border-white/10 hover:border-gold/50 transition-all duration-300 flex flex-col justify-between gold-glow">
+                        <div>
+                            <div class="relative h-56 overflow-hidden bg-slateDark">
+                                <img src="${item.image}" alt="${item.name}"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                     onerror="this.src='https://placehold.co/600x400/1e1e1e/d4af37?text=${encodeURIComponent(item.name)}'">
+                                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-black/30"></div>
+                                <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-md ${badgeColor}">
+                                    ${item.origin}
+                                </span>
+                                <span class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-[11px] font-medium bg-obsidian/80 backdrop-blur-md text-gold border border-gold/30">
+                                    ${item.subtag}
+                                </span>
+                            </div>
+                            <div class="p-6 pb-4">
+                                <h3 class="text-2xl font-bold text-white group-hover:text-gold transition-colors leading-tight mb-2">${item.name}</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed line-clamp-3">${item.description}</p>
+                            </div>
+                        </div>
+                        <div class="px-6 pb-6 pt-3 flex items-center justify-between border-t border-white/5 mt-2">
+                            <div>
+                                <span class="text-xs text-gray-500 block">Precio</span>
+                                <span class="text-xl font-bold text-gold">$${safePrice.toLocaleString('es-MX')} <span class="text-xs font-normal text-gray-400">MXN</span></span>
+                            </div>
+                            <button type="button" onclick="addToCart(${safeId})" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-charcoal hover:bg-gold text-white hover:text-obsidian border border-gold/40 hover:border-gold text-xs font-semibold transition-all active:scale-95 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Agregar</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            categoriaActual = params.get('categoria') || 'todos';
+
+            const grid = document.getElementById('extended-grid');
+            try {
+                const res = await fetch('api/get_platillos.php');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                menuData = data;
+                renderExtendedMenu();
+            } catch (err) {
+                console.error(err);
+                if (grid) {
+                    grid.innerHTML = `
+                        <div class="col-span-full text-center py-12 text-gray-400 text-sm">
+                            No se pudieron cargar los platillos restantes. Verifica Apache y MySQL (puerto 3307).
+                        </div>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
