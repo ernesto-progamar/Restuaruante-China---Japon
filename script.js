@@ -54,11 +54,13 @@ async function cargarPlatillos() {
 
 // Inicialización al cargar la página
 document.addEventListener('DOMContentLoaded', () => {
+    loadCartState();
     cargarPlatillos();
     cargarResenas();
-    updateCartUI();
+    setDeliveryType(deliveryType);
+    updatePaymentFields();
+    toggleGatewayNotice();
 
-    // Configurar fecha mínima en reservaciones al día de hoy
     const dateInput = document.getElementById('res-date');
     if (dateInput) {
         const today = new Date().toISOString().split('T')[0];
@@ -167,6 +169,7 @@ function filterMenu(category) {
 }
 
 // ==================== FUNCIONES DEL CARRITO ====================
+
 function addToCart(id) {
     const targetId = Number(id);
     const product = menuData.find(p => Number(p.id) === targetId);
@@ -183,10 +186,12 @@ function addToCart(id) {
             ...product,
             id: targetId,
             price: Number(product.price) || 0,
+            image: getDishImage(product),
             qty: 1
         });
     }
 
+    saveCartState();
     updateCartUI();
     showToast(`"${product.name}" agregado a tu pedido`);
 }
@@ -200,21 +205,29 @@ function updateQty(id, delta) {
     if (cart[index].qty <= 0) {
         cart.splice(index, 1);
     }
+    saveCartState();
     updateCartUI();
 }
 
 function setDeliveryType(type) {
-    deliveryType = type;
+    deliveryType = type === 'recoger' ? 'recoger' : 'domicilio';
     const btnDom = document.getElementById('btn-domicilio');
     const btnRec = document.getElementById('btn-recoger');
+    const addressBox = document.getElementById('delivery-address-box');
+    const pickupBox = document.getElementById('pickup-location-box');
 
-    if (type === 'domicilio') {
-        btnDom.className = "py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all";
-        btnRec.className = "py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all";
+    if (deliveryType === 'domicilio') {
+        if (btnDom) btnDom.className = "py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all";
+        if (btnRec) btnRec.className = "py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all";
+        if (addressBox) addressBox.classList.remove('hidden');
+        if (pickupBox) pickupBox.classList.add('hidden');
     } else {
-        btnRec.className = "py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all";
-        btnDom.className = "py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all";
+        if (btnRec) btnRec.className = "py-2 rounded-lg text-xs font-semibold bg-gold text-obsidian transition-all";
+        if (btnDom) btnDom.className = "py-2 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition-all";
+        if (addressBox) addressBox.classList.add('hidden');
+        if (pickupBox) pickupBox.classList.remove('hidden');
     }
+    saveCartState();
     updateCartUI();
 }
 
@@ -227,7 +240,7 @@ function updateCartUI() {
     const checkoutBtn = document.getElementById('checkout-btn');
 
     const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
-    badge.textContent = totalItems;
+    if (badge) badge.textContent = totalItems;
 
     if (cart.length === 0) {
         itemsContainer.innerHTML = `
@@ -257,17 +270,17 @@ function updateCartUI() {
 
     itemsContainer.innerHTML = cart.map(item => `
         <div class="flex items-center gap-3.5 p-3.5 rounded-xl bg-obsidian border border-white/10">
-            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-lg object-cover flex-shrink-0"
+            <img src="${getDishImage(item)}" alt="${escapeHTML(item.name)}" class="w-16 h-16 rounded-lg object-cover flex-shrink-0"
                  onerror="this.src='https://placehold.co/100x100/161616/d4af37?text=KJ'">
             <div class="flex-1 min-w-0">
-                <h4 class="text-sm font-semibold text-white truncate">${item.name}</h4>
+                <h4 class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</h4>
                 <p class="text-xs text-gold font-medium mt-0.5">$${(item.price * item.qty).toLocaleString('es-MX')} MXN</p>
                 <div class="flex items-center gap-2.5 mt-2">
-                    <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded-full bg-charcoal hover:bg-white/10 text-gray-300 flex items-center justify-center text-xs transition-colors">
+                    <button type="button" onclick="updateQty(${item.id}, -1)" class="w-6 h-6 rounded-full bg-charcoal hover:bg-white/10 text-gray-300 flex items-center justify-center text-xs transition-colors">
                         <i class="fa-solid fa-minus"></i>
                     </button>
                     <span class="text-xs font-bold text-white w-4 text-center">${item.qty}</span>
-                    <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded-full bg-charcoal hover:bg-gold hover:text-obsidian text-gray-300 flex items-center justify-center text-xs transition-colors">
+                    <button type="button" onclick="updateQty(${item.id}, 1)" class="w-6 h-6 rounded-full bg-charcoal hover:bg-gold hover:text-obsidian text-gray-300 flex items-center justify-center text-xs transition-colors">
                         <i class="fa-solid fa-plus"></i>
                     </button>
                 </div>
@@ -292,68 +305,226 @@ function toggleCart() {
     }
 }
 
-function checkoutOrder() {
-    if (cart.length === 0) return;
-    const orderNumber = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
+async function checkoutOrder() {
+    if (!Array.isArray(cart) || cart.length === 0) return;
+
+    const customerName = document.getElementById('order-name')?.value.trim() || '';
+    const customerPhone = document.getElementById('order-phone')?.value.trim() || '';
+    const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'Efectivo';
+
+    const cashWith = document.getElementById('order-cash-with')?.value.trim() || '';
+    const cardMode = document.getElementById('order-card-mode')?.value || 'Terminal al entregar';
+    const transferRef = document.getElementById('order-transfer-ref')?.value.trim() || '';
+
+    const street = document.getElementById('order-street')?.value.trim() || '';
+    const colonia = document.getElementById('order-colonia')?.value.trim() || '';
+    const cp = document.getElementById('order-cp')?.value.trim() || '';
+    const ref = document.getElementById('order-ref')?.value.trim() || '';
+
+    if (!customerName || !customerPhone) {
+        showToast('Completa tu nombre y teléfono de contacto');
+        return;
+    }
+
+    if (deliveryType === 'domicilio' && (!street || !colonia)) {
+        showToast('Ingresa la calle y colonia para el envío a domicilio');
+        return;
+    }
+
+    const subtotal = cart.reduce((acc, item) => acc + (Number(item.price) * Number(item.qty)), 0);
+    const shipping = deliveryType === 'domicilio' ? 45 : 0;
+    const total = subtotal + shipping;
+
+    const fullAddress = deliveryType === 'domicilio'
+        ? `${street}, ${colonia}${cp ? `, CP ${cp}` : ''}${ref ? ` (Ref: ${ref})` : ''}`
+        : 'Pick-Up en Sucursal';
+
+    let paymentDetailText = paymentMethod;
+    if (paymentMethod === 'Efectivo' && cashWith) {
+        paymentDetailText = `Efectivo (paga con $${Number(cashWith).toLocaleString('es-MX')} MXN)`;
+    } else if (paymentMethod === 'Tarjeta') {
+        paymentDetailText = `Tarjeta · ${cardMode}`;
+    } else if (paymentMethod === 'Transferencia') {
+        paymentDetailText = `Transferencia SPEI${transferRef ? ` (Ref: ${transferRef})` : ''}`;
+    }
+
+    const checkoutBtn = document.getElementById('checkout-btn');
+    if (checkoutBtn) checkoutBtn.disabled = true;
+
+    let orderNumber = '';
+    try {
+        const res = await fetch('api/crear_pedido.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                cliente_nombre: customerName,
+                cliente_telefono: customerPhone,
+                tipo_entrega: deliveryType,
+                direccion: fullAddress,
+                metodo_pago: paymentMethod,
+                detalle_pago: paymentDetailText,
+                subtotal,
+                envio: shipping,
+                total,
+                items: cart.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    qty: item.qty
+                }))
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            showToast(data.error || 'No se pudo guardar el pedido');
+            if (checkoutBtn) checkoutBtn.disabled = false;
+            return;
+        }
+
+        orderNumber = data.folio;
+    } catch (err) {
+        console.error('Error al guardar pedido:', err);
+        showToast('Error de red al guardar el pedido');
+        if (checkoutBtn) checkoutBtn.disabled = false;
+        return;
+    }
+
     const itemsContainer = document.getElementById('cart-items');
-    const modeText = deliveryType === 'domicilio' ? 'envío a domicilio (35-45 min)' : 'recoger en sucursal Polanco (25 min)';
+    const modeText = deliveryType === 'domicilio'
+        ? `envío a domicilio (${escapeHTML(street)}, ${escapeHTML(colonia)}${cp ? `, ${escapeHTML(cp)}` : ''})`
+        : 'recoger en sucursal (25 min)';
+
+    let paymentDetailHtml = escapeHTML(paymentMethod);
+    if (paymentMethod === 'Efectivo' && cashWith) {
+        paymentDetailHtml = `Efectivo (paga con $${Number(cashWith).toLocaleString('es-MX')} MXN)`;
+    } else if (paymentMethod === 'Tarjeta') {
+        paymentDetailHtml = `Tarjeta · ${escapeHTML(cardMode)}`;
+    } else if (paymentMethod === 'Transferencia') {
+        paymentDetailHtml = `Transferencia SPEI${transferRef ? ` (Ref: ${escapeHTML(transferRef)})` : ''}`;
+    }
 
     itemsContainer.innerHTML = `
-        <div class="h-full flex flex-col items-center justify-center text-center py-8 animate-fade-in">
-            <div class="w-16 h-16 rounded-full bg-jade/20 border border-jade text-jadeLight flex items-center justify-center text-2xl mb-4">
+        <div class="h-full flex flex-col items-center justify-center text-center py-6 px-2 animate-fade-in">
+            <div class="w-14 h-14 rounded-full bg-jade/20 border border-jade text-jadeLight flex items-center justify-center text-xl mb-3">
                 <i class="fa-solid fa-utensils"></i>
             </div>
-            <h4 class="text-2xl font-bold text-white mb-2">¡Orden en Cocina!</h4>
-            <p class="text-xs text-gray-400 mb-4 max-w-xs">
-                Nuestros chefs ya están preparando tu pedido para ${modeText}.
+            <h4 class="text-2xl font-bold text-white mb-1">¡Orden en Cocina!</h4>
+            <p class="text-xs text-gray-400 mb-3 max-w-xs">
+                Gracias, <span class="text-white font-medium">${escapeHTML(customerName)}</span> (${escapeHTML(customerPhone)}). Preparamos tu pedido para ${modeText}.
             </p>
-            <div class="px-4 py-2 rounded-lg bg-obsidian border border-gold/40 mb-6">
-                <span class="text-[10px] uppercase tracking-widest text-gray-400 block">Folio de Pedido</span>
-                <span class="font-mono text-lg font-bold text-gold">${orderNumber}</span>
+            <div class="w-full text-left bg-obsidian border border-white/10 rounded-xl p-3 text-xs space-y-1.5 mb-4">
+                <div class="flex justify-between gap-2"><span class="text-gray-400">Pago:</span> <span class="text-white font-medium text-right">${paymentDetailHtml}</span></div>
+                <div class="flex justify-between gap-2"><span class="text-gray-400">Total a pagar:</span> <span class="text-gold font-bold">$${total.toLocaleString('es-MX')}.00 MXN</span></div>
+                ${ref ? `<div class="text-gray-400 pt-1 border-t border-white/5">Ref: ${escapeHTML(ref)}</div>` : ''}
             </div>
-            <button onclick="finishOrderReset()" class="px-6 py-2.5 rounded-full bg-gold text-obsidian text-xs font-bold hover:bg-goldLight transition-colors">
+            <div class="px-4 py-2 rounded-lg bg-obsidian border border-gold/40 mb-4">
+                <span class="text-[10px] uppercase tracking-widest text-gray-400 block">Folio de Pedido</span>
+                <span class="font-mono text-lg font-bold text-gold">${escapeHTML(orderNumber)}</span>
+            </div>
+            <button type="button" onclick="finishOrderReset()" class="px-6 py-2.5 rounded-full bg-gold text-obsidian text-xs font-bold hover:bg-goldLight transition-colors">
                 Continuar Explorando
             </button>
         </div>
     `;
-    document.getElementById('checkout-btn').disabled = true;
+
+    if (checkoutBtn) checkoutBtn.disabled = true;
     cart = [];
-    document.getElementById('cart-badge').textContent = '0';
+    saveCartState();
+    const badge = document.getElementById('cart-badge');
+    if (badge) badge.textContent = '0';
+
+
+    
+
 }
 
 function finishOrderReset() {
+    ['order-name', 'order-phone', 'order-street', 'order-colonia', 'order-cp', 'order-ref', 'order-cash-with', 'order-transfer-ref']
+        .forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
     updateCartUI();
     toggleCart();
 }
-
 // ==================== RESERVACIONES ====================
-function handleReservation(e) {
+async function handleReservation(e) {
     e.preventDefault();
+
     const name = document.getElementById('res-name').value.trim();
     const contact = document.getElementById('res-contact').value.trim();
     const date = document.getElementById('res-date').value;
     const time = document.getElementById('res-time').value;
     const guests = document.getElementById('res-guests').value;
-    const zone = document.querySelector('input[name="res-zone"]:checked').value;
+    const zone = document.querySelector('input[name="res-zone"]:checked')?.value || 'Barra de Sushi';
     const notes = document.getElementById('res-notes').value.trim();
 
-    const code = 'KJ-' + Math.floor(1000 + Math.random() * 9000);
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    let code = 'KJ-' + Math.floor(1000 + Math.random() * 9000);
+
+    try {
+        const res = await fetch('api/crear_reservacion.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                nombre_completo: name,
+                contacto: contact,
+                fecha_reserva: date,
+                horario: time,
+                comensales: guests,
+                zona: zone,
+                peticiones_especiales: notes
+            })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            if (typeof showToast === 'function') {
+                showToast(data.error || 'No se pudo guardar la reservación en la base de datos');
+            }
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+        }
+
+        if (data.codigo_reserva) {
+            code = data.codigo_reserva;
+        }
+    } catch (err) {
+        console.error('Error al guardar reservación:', err);
+        if (typeof showToast === 'function') {
+            showToast('Error de conexión con el servidor al guardar la reservación');
+        }
+        if (submitBtn) submitBtn.disabled = false;
+        return;
+    }
+
     document.getElementById('res-code').textContent = code;
 
     const [year, month, day] = date.split('-');
-    const formattedDate = `${day}/${month}/${year}`;
+    const formattedDate = (day && month && year) ? `${day}/${month}/${year}` : date;
+
+    const safeName = typeof escapeHTML === 'function' ? escapeHTML(name) : name;
+    const safeContact = typeof escapeHTML === 'function' ? escapeHTML(contact) : contact;
+    const safeTime = typeof escapeHTML === 'function' ? escapeHTML(time) : time;
+    const safeGuests = typeof escapeHTML === 'function' ? escapeHTML(guests) : guests;
+    const safeZone = typeof escapeHTML === 'function' ? escapeHTML(zone) : zone;
+    const safeNotes = typeof escapeHTML === 'function' ? escapeHTML(notes) : notes;
 
     document.getElementById('res-summary').innerHTML = `
-        <div class="flex justify-between"><span class="text-gray-400">Titular:</span> <span class="text-white font-medium">${name}</span></div>
-        <div class="flex justify-between"><span class="text-gray-400">Fecha y Hora:</span> <span class="text-gold font-medium">${formattedDate} · ${time} hrs</span></div>
-        <div class="flex justify-between"><span class="text-gray-400">Mesa:</span> <span class="text-white font-medium">${guests}</span></div>
-        <div class="flex justify-between"><span class="text-gray-400">Zona:</span> <span class="text-jadeLight font-medium">${zone}</span></div>
-        <div class="flex justify-between"><span class="text-gray-400">Contacto:</span> <span class="text-gray-300">${contact}</span></div>
-        ${notes ? `<div class="pt-2 border-t border-white/10 text-xs text-gray-400">Nota: "${notes}"</div>` : ''}
+        <div class="flex justify-between"><span class="text-gray-400">Titular:</span> <span class="text-white font-medium">${safeName}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Fecha y Hora:</span> <span class="text-gold font-medium">${formattedDate} · ${safeTime} hrs</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Mesa:</span> <span class="text-white font-medium">${safeGuests}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Zona:</span> <span class="text-jadeLight font-medium">${safeZone}</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Contacto:</span> <span class="text-gray-300">${safeContact}</span></div>
+        ${safeNotes ? `<div class="pt-2 border-t border-white/10 text-xs text-gray-400">Nota: "${safeNotes}"</div>` : ''}
     `;
 
     document.getElementById('reservation-form').classList.add('hidden');
     document.getElementById('reservation-confirmation').classList.remove('hidden');
+    if (submitBtn) submitBtn.disabled = false;
 }
 
 function resetReservation() {
@@ -361,7 +532,6 @@ function resetReservation() {
     document.getElementById('reservation-confirmation').classList.add('hidden');
     document.getElementById('reservation-form').classList.remove('hidden');
 }
-
 // ==================== UTILIDADES UI ====================
 function toggleMobileMenu() {
     const menu = document.getElementById('mobile-menu');
@@ -634,12 +804,9 @@ function updatePaymentFields() {
     if (cashBox) cashBox.classList.toggle('hidden', method !== 'Efectivo');
     if (cardBox) cardBox.classList.toggle('hidden', method !== 'Tarjeta');
     if (transferBox) transferBox.classList.toggle('hidden', method !== 'Transferencia');
-}
 
-// Ejecutar al cargar para dejar visible solo el método activo por defecto
-document.addEventListener('DOMContentLoaded', () => {
-    updatePaymentFields();
-});
+    toggleGatewayNotice();
+}
 
 function escapeHTML(str = '') {
     return String(str)
@@ -650,86 +817,42 @@ function escapeHTML(str = '') {
         .replace(/'/g, '&#39;');
 }
 
-function checkoutOrder() {
-    if (cart.length === 0) return;
-
-    const customerName = document.getElementById('order-name')?.value.trim() || '';
-    const customerPhone = document.getElementById('order-phone')?.value.trim() || '';
-    const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'Efectivo';
-
-    const cashWith = document.getElementById('order-cash-with')?.value.trim() || '';
-    const cardMode = document.getElementById('order-card-mode')?.value || 'Terminal al entregar';
-    const cardLast4 = document.getElementById('order-card-last4')?.value.trim() || '';
-    const transferRef = document.getElementById('order-transfer-ref')?.value.trim() || '';
-
-    const street = document.getElementById('order-street')?.value.trim() || '';
-    const colonia = document.getElementById('order-colonia')?.value.trim() || '';
-    const cp = document.getElementById('order-cp')?.value.trim() || '';
-    const ref = document.getElementById('order-ref')?.value.trim() || '';
-
-    if (!customerName || !customerPhone) {
-        showToast('Completa tu nombre y teléfono de contacto');
-        return;
-    }
-
-    if (deliveryType === 'domicilio' && (!street || !colonia)) {
-        showToast('Ingresa la calle y colonia para el envío a domicilio');
-        return;
-    }
-
-    const subtotal = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
-    const shipping = deliveryType === 'domicilio' ? 45 : 0;
-    const total = subtotal + shipping;
-
-    const orderNumber = 'ORD-' + Math.floor(1000 + Math.random() * 9000);
-    const itemsContainer = document.getElementById('cart-items');
-
-    const modeText = deliveryType === 'domicilio'
-        ? `envío a domicilio (${escapeHTML(street)}, ${escapeHTML(colonia)}${cp ? `, ${escapeHTML(cp)}` : ''})`
-        : 'recoger en sucursal (25 min)';
-
-    let paymentDetail = escapeHTML(paymentMethod);
-    if (paymentMethod === 'Efectivo' && cashWith) {
-        paymentDetail = `Efectivo (paga con $${Number(cashWith).toLocaleString('es-MX')} MXN)`;
-    } else if (paymentMethod === 'Tarjeta') {
-        paymentDetail = `Tarjeta · ${escapeHTML(cardMode)}${cardLast4 ? ` (••${escapeHTML(cardLast4)})` : ''}`;
-    } else if (paymentMethod === 'Transferencia') {
-        paymentDetail = `Transferencia SPEI${transferRef ? ` (Ref: ${escapeHTML(transferRef)})` : ''}`;
-    }
-
-    itemsContainer.innerHTML = `
-        <div class="h-full flex flex-col items-center justify-center text-center py-6 px-2 animate-fade-in">
-            <div class="w-14 h-14 rounded-full bg-jade/20 border border-jade text-jadeLight flex items-center justify-center text-xl mb-3">
-                <i class="fa-solid fa-utensils"></i>
-            </div>
-            <h4 class="text-2xl font-bold text-white mb-1">¡Orden en Cocina!</h4>
-            <p class="text-xs text-gray-400 mb-3 max-w-xs">
-                Gracias, <span class="text-white font-medium">${escapeHTML(customerName)}</span> (${escapeHTML(customerPhone)}). Preparamos tu pedido para ${modeText}.
-            </p>
-            <div class="w-full text-left bg-obsidian border border-white/10 rounded-xl p-3 text-xs space-y-1.5 mb-4">
-                <div class="flex justify-between gap-2"><span class="text-gray-400">Pago:</span> <span class="text-white font-medium text-right">${paymentDetail}</span></div>
-                <div class="flex justify-between gap-2"><span class="text-gray-400">Total a pagar:</span> <span class="text-gold font-bold">$${total.toLocaleString('es-MX')}.00 MXN</span></div>
-                ${ref ? `<div class="text-gray-400 pt-1 border-t border-white/5">Ref: ${escapeHTML(ref)}</div>` : ''}
-            </div>
-            <div class="px-4 py-2 rounded-lg bg-obsidian border border-gold/40 mb-4">
-                <span class="text-[10px] uppercase tracking-widest text-gray-400 block">Folio de Pedido</span>
-                <span class="font-mono text-lg font-bold text-gold">${orderNumber}</span>
-            </div>
-            <button type="button" onclick="finishOrderReset()" class="px-6 py-2.5 rounded-full bg-gold text-obsidian text-xs font-bold hover:bg-goldLight transition-colors">
-                Continuar Explorando
-            </button>
-        </div>
-    `;
-
-    document.getElementById('checkout-btn').disabled = true;
-    cart = [];
-    document.getElementById('cart-badge').textContent = '0';
-}
 
 function toggleGatewayNotice() {
     const mode = document.getElementById('order-card-mode')?.value || '';
     const notice = document.getElementById('gateway-payment-notice');
     if (notice) {
         notice.classList.toggle('hidden', mode !== 'Pasarela de pago en línea');
+    }
+}
+
+const CART_STORAGE_KEY = 'kuro_jade_cart_v1';
+const DELIVERY_STORAGE_KEY = 'kuro_jade_delivery_v1';
+
+function saveCartState() {
+    try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+        localStorage.setItem(DELIVERY_STORAGE_KEY, deliveryType);
+    } catch (err) {
+        console.warn('No se pudo guardar el carrito en localStorage:', err);
+    }
+}
+
+function loadCartState() {
+    try {
+        const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+        const savedDelivery = localStorage.getItem(DELIVERY_STORAGE_KEY);
+
+        if (savedCart) {
+            const parsed = JSON.parse(savedCart);
+            if (Array.isArray(parsed)) {
+                cart = parsed;
+            }
+        }
+        if (savedDelivery === 'domicilio' || savedDelivery === 'recoger') {
+            deliveryType = savedDelivery;
+        }
+    } catch (err) {
+        console.warn('No se pudo restaurar el carrito:', err);
     }
 }

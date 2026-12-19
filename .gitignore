@@ -1,0 +1,5 @@
+.env
+*.sql.bak
+Thumbs.db
+desktop.ini
+api/drop_db.php

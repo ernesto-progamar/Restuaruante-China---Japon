@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Confirmado | Kuro & Jade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0a0a0a',
+                        charcoal: '#141414',
+                        gold: '#d4af37',
+                        goldLight: '#f0d060',
+                        jade: '#0e6b4f',
+                        jadeLight: '#34d399'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-obsidian text-white min-h-screen flex flex-col items-center justify-center px-4 py-12">
+
+    <div class="w-full max-w-lg bg-charcoal border border-white/10 rounded-2xl p-8 text-center shadow-2xl">
+        <div
+            class="w-20 h-20 mx-auto rounded-full bg-jade/20 border-2 border-jade flex items-center justify-center text-jadeLight text-3xl mb-5">
+            <i class="fa-solid fa-check"></i>
+        </div>
+
+        <p class="text-[11px] uppercase tracking-[0.25em] text-gold font-semibold mb-2">Kuro &amp; Jade</p>
+        <h1 class="text-3xl font-bold mb-2">¡Pedido realizado con éxito!</h1>
+        <p class="text-sm text-gray-400 mb-6" id="conf-subtitle">
+            Nuestros chefs ya recibieron tu orden y están preparándola con dedicación.
+        </p>
+
+        <div class="inline-block px-6 py-3 rounded-xl bg-obsidian border border-gold/40 mb-6">
+            <span class="block text-[10px] uppercase tracking-widest text-gray-400 mb-0.5">Folio de Pedido</span>
+            <span class="font-mono text-2xl font-bold text-gold" id="conf-folio">ORD-0000</span>
+        </div>
+
+        <div class="text-left bg-obsidian border border-white/10 rounded-xl p-4 text-sm space-y-2.5 mb-6"
+            id="conf-details">
+            <div class="flex justify-between gap-3">
+                <span class="text-gray-400">Cliente:</span>
+                <span class="text-white font-medium text-right" id="conf-name">—</span>
+            </div>
+            <div class="flex justify-between gap-3">
+                <span class="text-gray-400">Entrega:</span>
+                <span class="text-jadeLight font-medium text-right" id="conf-mode">—</span>
+            </div>
+            <div class="flex justify-between gap-3">
+                <span class="text-gray-400">Forma de pago:</span>
+                <span class="text-white font-medium text-right" id="conf-payment">—</span>
+            </div>
+            <div class="flex justify-between gap-3 pt-2 border-t border-white/10">
+                <span class="text-gray-400">Total:</span>
+                <span class="text-gold font-bold" id="conf-total">$0.00 MXN</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="index.html#menu"
+                class="px-6 py-3 rounded-full bg-gold text-obsidian text-sm font-bold hover:bg-goldLight transition-colors">
+                Volver al Menú
+            </a>
+            <a href="index.html"
+                class="px-6 py-3 rounded-full bg-obsidian border border-white/15 text-gray-200 text-sm font-medium hover:border-gold/50 hover:text-white transition-colors">
+                Ir al Inicio
+            </a>
+        </div>
+    </div>
+
+    <script>
+            (function () {
+                const raw = localStorage.getItem('kuro_jade_last_order');
+                if (!raw) return;
+
+                try {
+                    const order = JSON.parse(raw);
+                    document.getElementById('conf-folio').textContent = order.folio || 'ORD-0000';
+                    document.getElementById('conf-name').textContent = order.cliente_nombre || '—';
+                    document.getElementById('conf-mode').textContent =
+                        order.tipo_entrega === 'recoger'
+                            ? 'Pick-Up en Sucursal (25 min aprox.)'
+                            : `Envío a domicilio (${order.direccion || 'Dirección registrada'})`;
+                    document.getElementById('conf-payment').textContent = order.detalle_pago || order.metodo_pago || '—';
+                    document.getElementById('conf-total').textContent =
+                        `$${Number(order.total || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`;
+                } catch (err) {
+                    console.warn('No se pudo leer el último pedido:', err);
+                }
+            })();
+    </script>
+</body>
+
+</html>
